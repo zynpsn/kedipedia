@@ -1991,7 +1991,7 @@ const postsById = new Map();
 const postSrc = p => p.src || (p.demo ? LOCAL_IMG[p.img] : imgUrl(p.path));
 const postHtml = p => (postsById.set(p.id, p), `
   <article class="post${p.demo ? " demo" : ""}">
-    <button class="shot" type="button" data-photo="${p.id}" aria-label="Bu kedinin fotoğrafını büyüt"><img src="${esc(postSrc(p))}" alt="${esc(p.breed_name)} fotoğrafı" loading="lazy">${p.mock ? '<span class="demotag testtag">Örnek</span>' : ""}${p.demo ? '<span class="demotag">Örnek</span>' : ""}</button>
+    <button class="shot" type="button" data-photo="${p.id}" aria-label="Bu kedinin fotoğrafını büyüt"><img src="${esc(postSrc(p))}" alt="${esc(p.breed_name)} fotoğrafı" loading="lazy">${p.demo ? '<span class="demotag">Örnek</span>' : ""}</button>
     <div class="meta">
       <button class="link" type="button" data-photo="${p.id}">${esc(p.breed_name)}</button>
       ${p.caption ? `<span>${esc(p.caption)}</span>` : ""}
