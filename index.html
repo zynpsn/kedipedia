@@ -2403,7 +2403,7 @@ async function loadWeekly() {
   w.dataset.photo = best.id;
   w.innerHTML = `<img src="${esc(postSrc(best))}" alt="">
     <span><span class="wt">🏆 HAFTANIN KEDİSİ</span><br><span class="wb">${esc(best.breed_name)}</span><br>
-    <span class="wm">@${esc(best.username)} · 🐾 ${bestN} pati${best.mock ?</span></span>`;
+    <span class="wm">@${esc(best.username)} · 🐾 ${bestN} pati</span></span>`;
   w.setAttribute("aria-label", `Haftanın kedisi: ${best.breed_name}, @${best.username}, ${bestN} pati`);
   w.hidden = false;
 }
