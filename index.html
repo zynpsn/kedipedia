@@ -2140,7 +2140,7 @@ const postsById = new Map();
 const postSrc = p => p.src || (p.demo ? LOCAL_IMG[p.img] : imgUrl(p.path));
 const postHtml = p => (postsById.set(p.id, p), `
   <article class="post${p.demo ? " demo" : ""}">
-    <button class="shot" type="button" data-photo="${p.id}" aria-label="Bu kedinin fotoğrafını büyüt"><img src="${esc(postSrc(p))}" alt="${esc(p.breed_name)} fotoğrafı" loading="lazy">${p.adopt ? '<span class="adopttag">🏠 Yuva arıyor</span>' : ""}${p.mock ? '<span class="demotag testtag">Örnek</span>' : ""}${p.demo ? '<span class="demotag">Örnek</span>' : ""}</button>
+    <button class="shot" type="button" data-photo="${p.id}" aria-label="Bu kedinin fotoğrafını büyüt"><img src="${esc(postSrc(p))}" alt="${esc(p.breed_name)} fotoğrafı" loading="lazy">${p.adopt ? '<span class="adopttag">🏠 Yuva arıyor</span>' : ""}${p.demo ? '<span class="demotag">Örnek</span>' : ""}</button>
     <div class="meta">
       <button class="link" type="button" data-photo="${p.id}">${esc(p.breed_name)}</button>
       ${p.caption ? `<span>${esc(p.caption)}</span>` : ""}
@@ -2403,7 +2403,7 @@ async function loadWeekly() {
   w.dataset.photo = best.id;
   w.innerHTML = `<img src="${esc(postSrc(best))}" alt="">
     <span><span class="wt">🏆 HAFTANIN KEDİSİ</span><br><span class="wb">${esc(best.breed_name)}</span><br>
-    <span class="wm">@${esc(best.username)} · 🐾 ${bestN} pati${best.mock ? " · örnek" : ""}</span></span>`;
+    <span class="wm">@${esc(best.username)} · 🐾 ${bestN} pati${best.mock ?</span></span>`;
   w.setAttribute("aria-label", `Haftanın kedisi: ${best.breed_name}, @${best.username}, ${bestN} pati`);
   w.hidden = false;
 }
