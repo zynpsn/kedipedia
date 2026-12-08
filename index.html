@@ -407,8 +407,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <a href="#ansiklopedi" id="navFav">Favorilerim (0)</a>
     <button class="navic" id="themeBtn" type="button" title="Renk paleti" aria-label="Renk paletini seç" aria-expanded="false" aria-controls="palette">🎨</button>
     <button class="navic" id="langBtn" type="button" title="Dil / Language" aria-label="Dil seç / Choose language">🌐</button>
-    <button class="navic" id="msgBtn" type="button" hidden title="Mesajlarım" aria-label="Mesajlarım">✉️<span class="badge" id="msgBadge" hidden></span></button>
-    <button class="navic" id="fbBtn" type="button" title="Geri bildirim gönder" aria-label="Geri bildirim gönder">💬</button>
+    <button class="navic" id="msgBtn" type="button" hidden title="Mesajlarım" aria-label="Mesajlarım">💬<span class="badge" id="msgBadge" hidden></span></button>
+    <button class="navic" id="fbBtn" type="button" title="Geri bildirim gönder" aria-label="Geri bildirim gönder">📝</button>
     <button class="acct" id="authBtn" type="button">Giriş yap</button>
   </div>
 </nav>
@@ -622,7 +622,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 
 <dialog id="fbDlg" aria-labelledby="fbTitle">
   <form class="auth" id="fbForm" novalidate>
-    <div class="row" style="justify-content:space-between"><h2 id="fbTitle" style="font-size:28px">Geri bildirim 💬</h2><button class="dclose" style="position:static" type="button" id="fbClose" aria-label="Kapat">×</button></div>
+    <div class="row" style="justify-content:space-between"><h2 id="fbTitle" style="font-size:28px">Geri bildirim 📝</h2><button class="dclose" style="position:static" type="button" id="fbClose" aria-label="Kapat">×</button></div>
     <p class="hint" style="margin:0">Bir hata mı buldun, bir fikrin mi var? Yaz, okuyalım. 🐾</p>
     <div class="field"><label for="fbText">Mesajın</label><textarea id="fbText" maxlength="1000" placeholder="Örneğin: Kedi testine yeni sorular eklenebilir…"></textarea></div>
     <div class="field"><label for="fbContact">Sana nasıl ulaşalım? <span class="hint">(isteğe bağlı)</span></label><input id="fbContact" maxlength="120" autocomplete="email" placeholder="E-posta ya da kullanıcı adı"></div>
@@ -646,7 +646,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <div class="langbar" id="langBar" hidden role="region" aria-label="Language"><span id="langBarText"></span><button class="btn" type="button" id="langBarGo">Google Translate</button><button class="x" type="button" id="langBarX" aria-label="Close">×</button></div>
 <dialog id="msgDlg" aria-labelledby="msgTitle">
   <div class="auth msgwrap">
-    <div class="phead"><h2 id="msgTitle" style="font-size:28px">Mesajlarım ✉️</h2><button class="dclose" style="position:static" type="button" id="msgClose" aria-label="Kapat">×</button></div>
+    <div class="phead"><h2 id="msgTitle" style="font-size:28px">Mesajlarım 💬</h2><button class="dclose" style="position:static" type="button" id="msgClose" aria-label="Kapat">×</button></div>
     <div id="msgList"></div>
     <div id="msgThread" hidden>
       <div class="threadbar"><button class="btn ghost" type="button" id="msgBack">← Geri</button><b id="msgWith"></b><button class="blockbtn" type="button" id="msgBlock"></button></div>
@@ -2476,7 +2476,7 @@ function drawList() {
     if (!seen.has(other)) seen.set(other, { other, name: (r.sender_id === me ? r.receiver : r.sender)?.username || "?", last: r, unread: 0 });
     if (r.receiver_id === me && !r.read_at) seen.get(other).unread++;
   }
-  $("msgThread").hidden = true; $("msgList").hidden = false; $("msgTitle").textContent = "Mesajlarım ✉️";
+  $("msgThread").hidden = true; $("msgList").hidden = false; $("msgTitle").textContent = "Mesajlarım 💬";
   $("msgList").innerHTML = seen.size ? [...seen.values()].map(c => `<button class="convo" type="button" data-convo="${esc(c.other)}" data-name="${esc(c.name)}">
       ${c.unread ? '<span class="dot" aria-label="okunmamış"></span>' : ""}<span class="txt"><span class="who">@${esc(c.name)}</span><span class="last">${c.last.sender_id === me ? "Sen: " : ""}${esc(c.last.body)}</span></span><time>${esc(fmtTime(c.last.created_at))}</time></button>`).join("")
     : '<p class="hint">Henüz mesajın yok. Birine yazmak için kullanıcı adına tıkla ve “💬 Mesaj gönder”e bas.</p>';
