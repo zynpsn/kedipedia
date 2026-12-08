@@ -246,7 +246,28 @@ body.welcoming{overflow:hidden}
 .weekly .wm{font-size:14px;color:var(--soft)}
 .weekly:hover{border-color:var(--ink)}
 #profDlg{width:min(980px,calc(100vw - 24px))}
-#profDlg .phead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+#msgDlg{width:min(560px,calc(100vw - 24px))}
+.navic{position:relative}
+.navic .badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#c0392b;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center}
+.navic .badge[hidden]{display:none}
+.convo{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);margin-bottom:8px;cursor:var(--pawp)}
+.convo:hover,.convo:focus-visible{border-color:var(--ink)}
+.convo .who{font-weight:800}.convo .last{color:var(--soft);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.convo .dot{width:10px;height:10px;border-radius:50%;background:#c0392b;flex:none}
+.convo .txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.convo time{font-size:12px;color:var(--soft);flex:none}
+.threadbar{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:8px}
+.threadbar .btn{min-height:36px;padding:4px 12px;font-size:14px}
+.blockbtn{all:unset;cursor:var(--pawp);font-size:13px;font-weight:700;color:#e0705f;padding:4px 6px;border-radius:8px}
+.blockbtn:hover{text-decoration:underline}.blockbtn:focus-visible{outline:3px solid var(--teal)}
+.bubbles{display:flex;flex-direction:column;gap:6px;max-height:min(50vh,420px);overflow-y:auto;padding:8px;background:var(--bg);border-radius:14px;border:2px solid var(--line)}
+.bub{max-width:80%;padding:8px 12px;border-radius:16px;background:var(--chip);white-space:pre-wrap;word-wrap:break-word;align-self:flex-start}
+.bub.me{align-self:flex-end;background:var(--teal);color:var(--card)}
+.bub small{display:block;font-size:11px;opacity:.75;margin-top:2px}
+.msgform{display:flex;gap:8px;margin-top:8px}
+.msgform textarea{flex:1;resize:vertical;min-height:46px;padding:8px 12px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit}
+.msgform .btn{min-height:46px}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
 /* araçlar */
 .toolsec{background:var(--ginger)}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;align-items:start}
@@ -386,6 +407,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <a href="#ansiklopedi" id="navFav">Favorilerim (0)</a>
     <button class="navic" id="themeBtn" type="button" title="Renk paleti" aria-label="Renk paletini seç" aria-expanded="false" aria-controls="palette">🎨</button>
     <button class="navic" id="langBtn" type="button" title="Dil / Language" aria-label="Dil seç / Choose language">🌐</button>
+    <button class="navic" id="msgBtn" type="button" hidden title="Mesajlarım" aria-label="Mesajlarım">✉️<span class="badge" id="msgBadge" hidden></span></button>
     <button class="navic" id="fbBtn" type="button" title="Geri bildirim gönder" aria-label="Geri bildirim gönder">💬</button>
     <button class="acct" id="authBtn" type="button">Giriş yap</button>
   </div>
@@ -622,10 +644,24 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   </div>
 </dialog>
 <div class="langbar" id="langBar" hidden role="region" aria-label="Language"><span id="langBarText"></span><button class="btn" type="button" id="langBarGo">Google Translate</button><button class="x" type="button" id="langBarX" aria-label="Close">×</button></div>
+<dialog id="msgDlg" aria-labelledby="msgTitle">
+  <div class="auth msgwrap">
+    <div class="phead"><h2 id="msgTitle" style="font-size:28px">Mesajlarım ✉️</h2><button class="dclose" style="position:static" type="button" id="msgClose" aria-label="Kapat">×</button></div>
+    <div id="msgList"></div>
+    <div id="msgThread" hidden>
+      <div class="threadbar"><button class="btn ghost" type="button" id="msgBack">← Geri</button><b id="msgWith"></b><button class="blockbtn" type="button" id="msgBlock"></button></div>
+      <div class="bubbles" id="msgBubbles" aria-live="polite"></div>
+      <form class="msgform" id="msgForm"><textarea id="msgText" maxlength="1000" rows="2" placeholder="Mesajını yaz…" aria-label="Mesaj"></textarea><button class="btn" type="submit">Gönder</button></form>
+      <p class="hint" style="margin:4px 0 0">Adresini, telefonunu ya da başka kişisel bilgilerini paylaşırken dikkatli ol.</p>
+      <p class="err" id="msgErr" role="status"></p>
+    </div>
+  </div>
+</dialog>
 <dialog id="profDlg" aria-labelledby="profTitle">
   <div class="auth">
     <div class="phead"><h2 id="profTitle" style="font-size:30px"></h2><button class="dclose" style="position:static" type="button" id="profClose" aria-label="Kapat">×</button></div>
     <p class="hint" id="profSub" style="margin:0 0 10px"></p>
+    <div id="profActions" style="margin:-2px 0 12px"></div>
     <div class="feed" id="profFeed"></div>
   </div>
 </dialog>
@@ -1096,7 +1132,8 @@ function openDetail(id, keepScroll, photo) {
       <h2 id="dTitle">${esc(title)}</h2>
       ${photo && photo.caption ? `<p class="desc" style="margin:0;font-style:italic">“${esc(photo.caption)}” <span class="hint">— ${photo.demo ? "örnek paylaşım" : userLink(photo.username)}</span></p>` : ""}
       ${photo && !photo.demo ? `<div class="row">${pawBtn(photo, true)}</div>` : ""}
-      ${photo && photo.adopt ? `<div class="adoptbox">🏠 <b>Bu kedi yuva arıyor.</b> Sahiplenmek istersen aşağıya yorum yaz, ${userLink(photo.username)} sana dönsün. Telefon numaranı ya da adresini yorumlarda herkese açık paylaşma.
+      ${photo && photo.adopt ? `<div class="adoptbox">🏠 <b>Bu kedi yuva arıyor.</b> Sahiplenmek istersen ${userLink(photo.username)} ile mesajlaşabilirsin. Telefon numaranı ya da adresini yorumlarda herkese açık paylaşma.
+        ${!photo.can_delete && photo.user_id ? `<div style="margin-top:8px"><button class="btn" type="button" data-msguser="${esc(photo.user_id)}" data-msgname="${esc(photo.username)}" style="min-height:40px;padding:6px 16px">💬 Mesaj gönder</button></div>` : ""}
         ${photo.can_delete ? `<div style="margin-top:8px"><button class="btn" type="button" data-adoptoff="${photo.id}" style="min-height:40px;padding:6px 16px">🎉 Yuva buldu, ilanı kaldır</button></div>` : ""}</div>` : ""}
       ${photo && photo.can_delete ? `<div><button class="btn ghost" type="button" data-delphoto="${photo.id}" data-path="${esc(photo.path)}" style="color:#c0392b;min-height:40px;padding:6px 16px">Bu fotoğrafı sil</button></div>` : ""}
       ${t ? `<p class="desc">${esc(t.text)}</p>` : ""}
@@ -1549,7 +1586,7 @@ const imgUrl = path => SUPABASE_URL + "/storage/v1/object/public/" + BUCKET + "/
 const canDelete = uid => !!session && (session.user.id === uid || session.user.admin);
 const toPost = r => ({ id: r.id, path: r.path, breed_id: r.breed_id, breed_name: r.breed_name === "Melez / Sokak kedisi" ? "Melez" : r.breed_name, kind: r.kind, caption: r.caption,
   ai_label: r.ai_label || "", ai_conf: r.ai_conf,
-  username: r.profiles?.username || "?", created: Date.parse(r.created_at), can_delete: canDelete(r.user_id), adopt: !!r.adopt });
+  username: r.profiles?.username || "?", user_id: r.user_id, created: Date.parse(r.created_at), can_delete: canDelete(r.user_id), adopt: !!r.adopt });
 /* Not: "paws" tablosu da photos ile profiles'ı bağladığı için hangi bağlantının kullanılacağı açıkça yazılıyor */
 const PHOTO_COLS = "id,breed_id,breed_name,kind,caption,path,ai_label,ai_conf,created_at,user_id,profiles!photos_user_id_fkey(username)";
 /* "adopt" sütunu yeni-ozellikler.sql çalıştırılınca gelir; yoksa onsuz devam edilir */
@@ -1605,6 +1642,7 @@ function updateAuthUi() {
   $("shareLock").hidden = !!session;
   if (openId && dlg.open) renderCommentForm(openId);
   if (typeof refreshMyPaws === "function") refreshMyPaws();
+  if (typeof refreshInbox === "function") refreshInbox();
   /* hesap değişince o hesabın favorilerini yükle */
   const owner = session ? session.user.id : "misafir";
   if (owner !== favOwner) { loadFavs(owner); updateFavCount(); render(); renderTurks(); if (openId && dlg.open) dlg.querySelectorAll("[data-fav]").forEach(b => b.setAttribute("aria-pressed", String(favs.has(b.dataset.fav)))); }
@@ -2401,6 +2439,110 @@ document.addEventListener("click", async e => {
   } catch (err) { flip(!on); alert(err.message || "Pati bırakılamadı."); }
 });
 
+
+/* ================= ÖZEL MESAJLAR =================
+   "messages" ve "blocks" tabloları (mesajlar.sql). Mesajları sadece gönderen ve alan görür. */
+const MSG = { ok: true, rows: [], with: null, withName: "", blocked: new Set(), timer: 0 };
+const msgDlg = $("msgDlg");
+const MSG_COLS = "id,body,created_at,read_at,sender_id,receiver_id,sender:profiles!messages_sender_id_fkey(username),receiver:profiles!messages_receiver_id_fkey(username)";
+const fmtTime = t => { const d = new Date(t); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("tr-TR", { day: "numeric", month: "short" }); };
+async function loadMessages() {
+  if (!session || !MSG.ok) return [];
+  const sb = await getSb();
+  const { data, error } = await sb.from("messages").select(MSG_COLS).order("id", { ascending: false }).limit(300);
+  if (error) { if (/messages/i.test(error.message || "")) { MSG.ok = false; $("msgBtn").hidden = true; } return MSG.rows; }
+  MSG.rows = data || [];
+  const b = await sb.from("blocks").select("blocked_id");
+  MSG.blocked = new Set((b.data || []).map(r => r.blocked_id));
+  return MSG.rows;
+}
+function updateBadge() {
+  const n = session ? MSG.rows.filter(r => r.receiver_id === session.user.id && !r.read_at).length : 0;
+  $("msgBadge").hidden = !n; $("msgBadge").textContent = n > 9 ? "9+" : n;
+  $("msgBtn").setAttribute("aria-label", n ? `Mesajlarım, ${n} okunmamış` : "Mesajlarım");
+}
+async function refreshInbox() {
+  clearInterval(MSG.timer);
+  $("msgBtn").hidden = !session || !MSG.ok;
+  if (!session) { MSG.rows = []; updateBadge(); return; }
+  await loadMessages(); updateBadge();
+  if (msgDlg.open) MSG.with ? drawThread() : drawList();
+  MSG.timer = setInterval(async () => { if (document.hidden || !session) return; await loadMessages(); updateBadge(); if (msgDlg.open) MSG.with ? drawThread() : drawList(); }, 30000);
+}
+function drawList() {
+  const me = session.user.id, seen = new Map();
+  for (const r of MSG.rows) {
+    const other = r.sender_id === me ? r.receiver_id : r.sender_id;
+    if (!seen.has(other)) seen.set(other, { other, name: (r.sender_id === me ? r.receiver : r.sender)?.username || "?", last: r, unread: 0 });
+    if (r.receiver_id === me && !r.read_at) seen.get(other).unread++;
+  }
+  $("msgThread").hidden = true; $("msgList").hidden = false; $("msgTitle").textContent = "Mesajlarım ✉️";
+  $("msgList").innerHTML = seen.size ? [...seen.values()].map(c => `<button class="convo" type="button" data-convo="${esc(c.other)}" data-name="${esc(c.name)}">
+      ${c.unread ? '<span class="dot" aria-label="okunmamış"></span>' : ""}<span class="txt"><span class="who">@${esc(c.name)}</span><span class="last">${c.last.sender_id === me ? "Sen: " : ""}${esc(c.last.body)}</span></span><time>${esc(fmtTime(c.last.created_at))}</time></button>`).join("")
+    : '<p class="hint">Henüz mesajın yok. Birine yazmak için kullanıcı adına tıkla ve “💬 Mesaj gönder”e bas.</p>';
+}
+async function drawThread() {
+  const me = session.user.id, o = MSG.with;
+  const list = MSG.rows.filter(r => (r.sender_id === me && r.receiver_id === o) || (r.sender_id === o && r.receiver_id === me)).sort((a, b) => a.id - b.id);
+  $("msgList").hidden = true; $("msgThread").hidden = false; $("msgTitle").textContent = "Mesajlar";
+  $("msgWith").textContent = "@" + MSG.withName;
+  $("msgBlock").textContent = MSG.blocked.has(o) ? "Engeli kaldır" : "Engelle";
+  const box = $("msgBubbles");
+  box.innerHTML = list.length ? list.map(r => `<div class="bub${r.sender_id === me ? " me" : ""}">${esc(r.body)}<small>${esc(fmtTime(r.created_at))}${r.sender_id === me && r.read_at ? " · görüldü" : ""}</small></div>`).join("")
+    : `<p class="hint" style="margin:0">@${esc(MSG.withName)} ile henüz mesajlaşmadın. İlk mesajı sen yaz! 🐾</p>`;
+  box.scrollTop = box.scrollHeight;
+  const unread = list.filter(r => r.receiver_id === me && !r.read_at);
+  if (unread.length) {
+    const now = new Date().toISOString();
+    unread.forEach(r => r.read_at = now); updateBadge();
+    try { await (await getSb()).from("messages").update({ read_at: now }).eq("receiver_id", me).eq("sender_id", o).is("read_at", null); } catch {}
+  }
+}
+async function openInbox(withId, withName) {
+  if (!session) return openAuth("login");
+  if (!MSG.ok) return alert("Mesajlaşma henüz kurulmamış.");
+  $("msgErr").textContent = "";
+  MSG.with = withId || null; MSG.withName = withName || "";
+  if (profDlg.open) profDlg.close();
+  if (!msgDlg.open) msgDlg.showModal();
+  $("msgList").innerHTML = '<p class="hint">Yükleniyor…</p>';
+  await loadMessages(); updateBadge();
+  MSG.with ? (await drawThread(), $("msgText").focus()) : drawList();
+}
+$("msgBtn").addEventListener("click", () => openInbox());
+$("msgClose").addEventListener("click", () => msgDlg.close());
+msgDlg.addEventListener("click", e => { if (e.target === msgDlg) msgDlg.close(); });
+$("msgBack").addEventListener("click", () => { MSG.with = null; drawList(); });
+$("msgList").addEventListener("click", e => { const c = e.target.closest("[data-convo]"); if (c) { MSG.with = c.dataset.convo; MSG.withName = c.dataset.name; drawThread(); } });
+document.addEventListener("click", e => { const b = e.target.closest("[data-msguser]"); if (b) { e.preventDefault(); openInbox(b.dataset.msguser, b.dataset.msgname); } });
+$("msgText").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("msgForm").requestSubmit(); } });
+$("msgForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const body = $("msgText").value.trim(), btn = e.target.querySelector("button");
+  $("msgErr").textContent = "";
+  if (!body || !MSG.with) return;
+  if (MSG.blocked.has(MSG.with)) { $("msgErr").textContent = "Bu kişiyi engelledin. Mesaj göndermek için önce engeli kaldır."; return; }
+  btn.disabled = true;
+  try {
+    const { error } = await (await getSb()).from("messages").insert({ receiver_id: MSG.with, body: body.slice(0, 1000) });
+    if (error) throw new Error(/row-level security/i.test(error.message || "") ? "Bu kişiye şu an mesaj gönderemezsin." : trErr(error));
+    $("msgText").value = "";
+    await loadMessages(); drawThread();
+  } catch (err) { $("msgErr").textContent = err.message; }
+  btn.disabled = false;
+});
+$("msgBlock").addEventListener("click", async () => {
+  const o = MSG.with; if (!o) return;
+  const blocking = !MSG.blocked.has(o);
+  if (blocking && !confirm(`@${MSG.withName} engellensin mi? Birbirinize mesaj gönderemezsiniz.`)) return;
+  try {
+    const sb = await getSb();
+    must(blocking ? await sb.from("blocks").insert({ blocked_id: o }) : await sb.from("blocks").delete().eq("blocker_id", session.user.id).eq("blocked_id", o));
+    blocking ? MSG.blocked.add(o) : MSG.blocked.delete(o);
+    drawThread();
+  } catch (err) { $("msgErr").textContent = trErr(err); }
+});
+
 /* ================= PROFİL SAYFASI ================= */
 const profDlg = $("profDlg");
 $("profClose").addEventListener("click", () => profDlg.close());
@@ -2411,12 +2553,14 @@ document.addEventListener("click", e => {
 });
 async function openProfile(name) {
   $("profTitle").textContent = "@" + name;
-  $("profSub").textContent = "Yükleniyor…"; $("profFeed").innerHTML = "";
+  $("profSub").textContent = "Yükleniyor…"; $("profFeed").innerHTML = ""; $("profActions").innerHTML = "";
   if (!profDlg.open) profDlg.showModal();
   let posts = mockPosts.filter(m => m.username === name);
   try {
     const sb = await getSb();
     const { data: prof } = await sb.from("profiles").select("id,username").eq("username", name).maybeSingle();
+    if (prof && session && prof.id !== session.user.id && MSG.ok)
+      $("profActions").innerHTML = `<button class="btn" type="button" data-msguser="${esc(prof.id)}" data-msgname="${esc(prof.username)}" style="min-height:40px;padding:6px 16px">💬 Mesaj gönder</button>`;
     if (prof) posts = posts.concat((await qPhotos(cols => sb.from("photos").select(cols).eq("user_id", prof.id).order("id", { ascending: false }).limit(60))).map(toPost));
   } catch {}
   posts.sort((a, b) => b.created - a.created);
