@@ -236,6 +236,12 @@ body.welcoming{overflow:hidden}
 @keyframes pawpop{40%{transform:scale(1.25) rotate(-8deg)}}
 .ulink{all:unset;cursor:var(--pawp);font-weight:700;color:inherit}
 .ulink:hover{text-decoration:underline}.ulink:focus-visible{outline:3px solid var(--teal)}
+.losttag{position:absolute;top:8px;left:8px;background:#b91c1c;color:#fff;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
+.lostline{font-size:13px;font-weight:700;color:var(--ink)}
+.lostbox{background:var(--chip);border:2px solid #b91c1c;border-radius:16px;padding:12px 14px;margin:4px 0}
+.lostfields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;background:var(--chip);border-radius:16px;padding:12px}
+.lostfields[hidden]{display:none}
+.lostfields .field{margin:0}
 .adopttag{position:absolute;top:8px;left:8px;background:#c2410c;color:#fff;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
 .adoptbox{background:var(--chip);border:2px dashed var(--teal);border-radius:16px;padding:12px 14px;margin:4px 0}
 .weekly{display:flex;align-items:center;gap:14px;max-width:680px;margin:34px auto 0;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:20px;padding:12px;text-align:left;cursor:var(--pawp);font:inherit;width:100%}
@@ -518,7 +524,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
           </div>
         </div>
         <label class="row" style="gap:8px;font-weight:700"><input type="checkbox" id="adoptIn"> 🏠 Bu kedi yuva arıyor (sahiplendirme ilanı)</label>
-        <p class="hint" id="adoptHint" hidden style="margin-top:-6px">İlgilenenler yorumlardan sana ulaşacak. Telefon numaranı ya da adresini açıklamaya yazma.</p>
+        <p class="hint" id="adoptHint" hidden style="margin-top:-6px">İlgilenenler sana mesaj atarak ulaşacak. Telefon numaranı ya da adresini açıklamaya yazma.</p>
+        <label class="row" style="gap:8px;font-weight:700"><input type="checkbox" id="lostIn"> 🔍 Kedim kayboldu (kayıp ilanı)</label>
+        <div class="lostfields" id="lostFields" hidden>
+          <div class="field"><label for="lostName">Kedinin adı</label><input id="lostName" maxlength="40" placeholder="ör. Pamuk" autocomplete="off"></div>
+          <div class="field"><label for="lostWhere">En son görüldüğü yer</label><input id="lostWhere" maxlength="80" placeholder="ör. Tepebaşı, Eskişehir" autocomplete="off"></div>
+          <div class="field"><label for="lostWhen">Kaybolduğu gün</label><input id="lostWhen" type="date"></div>
+          <p class="hint" style="margin:0;grid-column:1/-1">Ev adresini yazma; semt ve şehir yeterli. Kedini gören kişi sana mesaj atarak ulaşacak.</p>
+        </div>
         <div class="field"><label for="caption">Açıklama (isteğe bağlı)</label><input id="caption" maxlength="200" placeholder="Örneğin: Adı Pamuk, 3 yaşında"></div>
         <p class="hint">Fotoğrafta insanların yüzü, ev adresi ya da plaka gibi kişisel bilgiler olmamasına dikkat et.</p>
         <div class="row"><button class="btn" id="shareBtn" type="submit" style="flex:1">Paylaş</button><button class="btn ghost" id="shareCancel" type="button" hidden>Vazgeç</button></div>
@@ -528,6 +541,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <h3 id="sonKediler" style="font-size:26px;margin:36px 0 14px">Topluluktan son kediler</h3>
     <div class="feed" id="feed"><p class="hint">Yükleniyor…</p></div>
     <div class="row" style="justify-content:center;margin-top:16px"><button class="btn ghost" id="moreFeed" type="button" hidden>Daha fazla göster</button></div>
+    <h3 id="kayip" style="font-size:28px;margin:44px 0 4px">Kayıp kediler 🔍</h3>
+    <p class="sub">Kedin kaybolduysa paylaşırken “Kedim kayboldu” kutusunu işaretle. Bu kedilerden birini gördüysen kedinin sayfasından sahibine mesaj at.</p>
+    <div class="feed" id="lostFeed"><p class="hint">Yükleniyor…</p></div>
     <h3 style="font-size:28px;margin:44px 0 4px">Yuva arayanlar 🏠</h3>
     <p class="sub">Sahiplendirmek istediğin bir kedi varsa paylaşırken “Bu kedi yuva arıyor” kutusunu işaretle. Sahiplenmek istersen kedinin sayfasına yorum yaz.</p>
     <div class="feed" id="adoptFeed"><p class="hint">Yükleniyor…</p></div>
@@ -1132,6 +1148,13 @@ function openDetail(id, keepScroll, photo) {
       <h2 id="dTitle">${esc(title)}</h2>
       ${photo && photo.caption ? `<p class="desc" style="margin:0;font-style:italic">“${esc(photo.caption)}” <span class="hint">— ${photo.demo ? "örnek paylaşım" : userLink(photo.username)}</span></p>` : ""}
       ${photo && !photo.demo ? `<div class="row">${pawBtn(photo, true)}</div>` : ""}
+      ${photo && photo.lost ? `<div class="lostbox">🔍 <b>${photo.lost_name ? esc(photo.lost_name) + " kayıp!" : "Bu kedi kayıp!"}</b>
+        <br>📍 En son görüldüğü yer: <b>${esc(photo.lost_where || "belirtilmemiş")}</b>${photo.lost_when ? `<br>📅 Kaybolduğu gün: <b>${esc(trDate(photo.lost_when))}</b>` : ""}
+        <br>Gördüysen paylaşan kişiye (${userLink(photo.username)}) haber ver.
+        <div class="row" style="margin-top:8px;gap:8px">
+          ${!photo.can_delete && photo.user_id ? `<button class="btn" type="button" data-msguser="${esc(photo.user_id)}" data-msgname="${esc(photo.username)}" style="min-height:40px;padding:6px 16px">💬 Gördüm, mesaj gönder</button>` : ""}
+          ${photo.can_delete ? `<button class="btn" type="button" data-lostoff="${photo.id}" style="min-height:40px;padding:6px 16px">🎉 Bulundu, ilanı kaldır</button>` : ""}
+        </div></div>` : ""}
       ${photo && photo.adopt ? `<div class="adoptbox">🏠 <b>Bu kedi yuva arıyor.</b> Sahiplenmek istersen ${userLink(photo.username)} ile mesajlaşabilirsin. Telefon numaranı ya da adresini yorumlarda herkese açık paylaşma.
         ${!photo.can_delete && photo.user_id ? `<div style="margin-top:8px"><button class="btn" type="button" data-msguser="${esc(photo.user_id)}" data-msgname="${esc(photo.username)}" style="min-height:40px;padding:6px 16px">💬 Mesaj gönder</button></div>` : ""}
         ${photo.can_delete ? `<div style="margin-top:8px"><button class="btn" type="button" data-adoptoff="${photo.id}" style="min-height:40px;padding:6px 16px">🎉 Yuva buldu, ilanı kaldır</button></div>` : ""}</div>` : ""}
@@ -1586,15 +1609,20 @@ const imgUrl = path => SUPABASE_URL + "/storage/v1/object/public/" + BUCKET + "/
 const canDelete = uid => !!session && (session.user.id === uid || session.user.admin);
 const toPost = r => ({ id: r.id, path: r.path, breed_id: r.breed_id, breed_name: r.breed_name === "Melez / Sokak kedisi" ? "Melez" : r.breed_name, kind: r.kind, caption: r.caption,
   ai_label: r.ai_label || "", ai_conf: r.ai_conf,
-  username: r.profiles?.username || "?", user_id: r.user_id, created: Date.parse(r.created_at), can_delete: canDelete(r.user_id), adopt: !!r.adopt });
+  username: r.profiles?.username || "?", user_id: r.user_id, created: Date.parse(r.created_at), can_delete: canDelete(r.user_id), adopt: !!r.adopt,
+  lost: !!r.lost, lost_name: r.lost_name || "", lost_where: r.lost_where || "", lost_when: r.lost_when || "" });
 /* Not: "paws" tablosu da photos ile profiles'ı bağladığı için hangi bağlantının kullanılacağı açıkça yazılıyor */
 const PHOTO_COLS = "id,breed_id,breed_name,kind,caption,path,ai_label,ai_conf,created_at,user_id,profiles!photos_user_id_fkey(username)";
 /* "adopt" sütunu yeni-ozellikler.sql çalıştırılınca gelir; yoksa onsuz devam edilir */
-let ADOPT_OK = true;
-const photoCols = () => PHOTO_COLS + (ADOPT_OK ? ",adopt" : "");
+let ADOPT_OK = true, LOST_OK = true;
+const photoCols = () => PHOTO_COLS + (ADOPT_OK ? ",adopt" : "") + (LOST_OK ? ",lost,lost_name,lost_where,lost_when" : "");
 async function qPhotos(build) {
   let res = await build(photoCols());
-  if (res.error && ADOPT_OK && /adopt/i.test(res.error.message || "")) { ADOPT_OK = false; res = await build(photoCols()); }
+  for (let i = 0; i < 2 && res.error; i++) {
+    const m = res.error.message || "";
+    if (LOST_OK && /lost/i.test(m)) LOST_OK = false; else if (ADOPT_OK && /adopt/i.test(m)) ADOPT_OK = false; else break;
+    res = await build(photoCols());
+  }
   return must(res);
 }
 function timeAgo(t) {
@@ -1858,6 +1886,7 @@ function resetShare(keepMsg) {
   if (preview.src.startsWith("blob:")) URL.revokeObjectURL(preview.src);
   preview.removeAttribute("src"); preview.hidden = true;
   $("caption").value = ""; $("breedSel").value = ""; $("adoptIn").checked = false; $("adoptHint").hidden = true;
+  $("lostIn").checked = false; $("lostFields").hidden = true; $("lostName").value = ""; $("lostWhere").value = ""; $("lostWhen").value = "";
   document.querySelector("[name=kind][value=benim]").checked = true;
   $("guess").innerHTML = '<span class="hint">Fotoğraf seçince burada ırk tahminleri görünecek.</span>';
   $("shareCancel").hidden = true;
@@ -1875,6 +1904,9 @@ $("shareForm").addEventListener("submit", async e => {
   if (!shot) { shareMsg.textContent = "Önce bir fotoğraf seç."; return; }
   const [id, tur] = $("breedSel").value.split(":");
   if (!id) { shareMsg.textContent = "Bir ırk seç. Emin değilsen \"Melez\" ya da Tekir, Sarman gibi bir tür seçebilirsin."; return; }
+  if ($("lostIn").checked && $("lostWhere").value.trim().length < 2) {
+    shareMsg.textContent = "Kayıp ilanı için kedinin en son görüldüğü yeri yaz (ör. Tepebaşı, Eskişehir)."; $("lostWhere").focus(); return;
+  }
   const btnEl = $("shareBtn"); btnEl.disabled = true; btnEl.textContent = "Yükleniyor…";
   try {
     const sb = await getSb();
@@ -1884,13 +1916,18 @@ $("shareForm").addEventListener("submit", async e => {
       caption: $("caption").value.trim().slice(0, 200), path };
     if (aiTop) { row.ai_label = String(aiTop.className).slice(0, 80); row.ai_conf = Math.round(aiTop.probability * 1000) / 1000; }
     if ($("adoptIn").checked) row.adopt = true;
+    if ($("lostIn").checked) {
+      const where = $("lostWhere").value.trim();
+      Object.assign(row, { lost: true, kind: "benim", lost_name: $("lostName").value.trim().slice(0, 40) || null, lost_where: where.slice(0, 80), lost_when: $("lostWhen").value || null });
+    }
     let { data: made, error } = await sb.from("photos").insert(row).select("id");
     if (error && row.adopt && /adopt/i.test(error.message || "")) { delete row.adopt; ADOPT_OK = false; ({ data: made, error } = await sb.from("photos").insert(row).select("id")); }
+    if (error && row.lost && /lost/i.test(error.message || "")) { error = { message: "Kayıp ilanı özelliği henüz kurulmamış. İlanı vermek için biraz sonra tekrar dene." }; LOST_OK = false; }
     if (error) { await sb.storage.from(BUCKET).remove([path]); throw new Error(trErr(error)); }
     shareMsg.className = "ok"; shareMsg.textContent = "Paylaşıldı! 🎉 Kedin aşağıda, “Topluluktan son kediler” bölümünde.";
     resetShare(true);
     const newId = made && made[0] && made[0].id;
-    loadCounts(); if (row.adopt) loadAdopt();
+    loadCounts(); if (row.adopt) loadAdopt(); if (row.lost) loadLost();
     /* Yeni kediyi göster: akışı yenile, karta kaydır ve kartı kısa süre parlat */
     await loadFeed(true);
     const card = newId ? document.querySelector(`#feed [data-photo="${newId}"]`)?.closest(".post") : document.querySelector("#feed .post");
@@ -2172,10 +2209,11 @@ const postsById = new Map();
 const postSrc = p => p.src || (p.demo ? LOCAL_IMG[p.img] : imgUrl(p.path));
 const postHtml = p => (postsById.set(p.id, p), `
   <article class="post${p.demo ? " demo" : ""}">
-    <button class="shot" type="button" data-photo="${p.id}" aria-label="Bu kedinin fotoğrafını büyüt"><img src="${esc(postSrc(p))}" alt="${esc(p.breed_name)} fotoğrafı" loading="lazy">${p.adopt ? '<span class="adopttag">🏠 Yuva arıyor</span>' : ""}${p.demo ? '<span class="demotag">Örnek</span>' : ""}</button>
+    <button class="shot" type="button" data-photo="${p.id}" aria-label="Bu kedinin fotoğrafını büyüt"><img src="${esc(postSrc(p))}" alt="${esc(p.breed_name)} fotoğrafı" loading="lazy">${p.lost ? '<span class="losttag">🔍 Kayıp</span>' : p.adopt ? '<span class="adopttag">🏠 Yuva arıyor</span>' : ""}${p.demo ? '<span class="demotag">Örnek</span>' : ""}</button>
     <div class="meta">
       <button class="link" type="button" data-photo="${p.id}">${esc(p.breed_name)}</button>
       ${p.caption ? `<span>${esc(p.caption)}</span>` : ""}
+      ${p.lost ? `<span class="lostline">🔍 ${p.lost_name ? esc(p.lost_name) + " · " : ""}📍 ${esc(p.lost_where || "Yer belirtilmemiş")}${p.lost_when ? " · " + esc(trDate(p.lost_when)) : ""}</span>` : ""}
       <span class="who">${p.demo ? "Örnek paylaşım" : `${userLink(p.username)} · ${p.kind === "sokak" ? "sokakta gördü" : "kendi kedisi"} · ${esc(timeAgo(p.created))}`}</span>
       <div class="mrow">${pawBtn(p)}${p.can_delete ? `<button class="del" type="button" data-delphoto="${p.id}" data-path="${esc(p.path)}">Sil</button>` : ""}</div>
     </div>
@@ -2187,7 +2225,7 @@ function openPhoto(id) {
   openDetail(p.breed_id, false, p); loadPaws([p]);
 }
 document.addEventListener("click", e => {
-  if (e.target.closest("[data-delphoto],[data-paw],[data-user],[data-adoptoff]")) return;
+  if (e.target.closest("[data-delphoto],[data-paw],[data-user],[data-adoptoff],[data-lostoff],[data-msguser]")) return;
   if (e.target.closest("#profDlg [data-photo], #profDlg .post")) profDlg.close();
   const b = e.target.closest("[data-photo]") || e.target.closest(".post")?.querySelector("[data-photo]");
   if (b) openPhoto(Number(b.dataset.photo));
@@ -2597,6 +2635,45 @@ async function loadWeekly() {
   w.hidden = false;
 }
 
+/* ================= KAYIP KEDİ İLANLARI =================
+   Paylaşılan fotoğrafta "lost" işaretliyse kayıp ilanıdır (kayip-ilanlari.sql). Sahte/örnek kayıp ilanı yoktur. */
+const trDate = d => { const t = new Date(d + "T12:00:00"); return isNaN(t) ? d : t.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }); };
+$("lostIn").addEventListener("change", e => {
+  $("lostFields").hidden = !e.target.checked;
+  if (e.target.checked) {
+    $("adoptIn").checked = false; $("adoptHint").hidden = true;
+    const mine = document.querySelector('input[name="kind"][value="benim"]'); if (mine) mine.checked = true;
+    $("lostWhen").max = new Date().toISOString().slice(0, 10);
+    $("lostName").focus();
+  }
+});
+$("adoptIn").addEventListener("change", e => { if (e.target.checked) { $("lostIn").checked = false; $("lostFields").hidden = true; } });
+async function loadLost() {
+  const box = $("lostFeed"), empty = '<p class="hint" style="grid-column:1/-1">Şu an kayıp ilanı yok. 🔍</p>';
+  try {
+    const sb = await getSb();
+    if (!LOST_OK) { box.innerHTML = empty; return; }
+    const rows = await qPhotos(cols => LOST_OK ? sb.from("photos").select(cols).eq("lost", true).order("id", { ascending: false }).limit(24)
+      : sb.from("photos").select(cols).eq("id", -1));
+    const list = LOST_OK ? rows.map(toPost) : [];
+    box.innerHTML = list.length ? list.map(postHtml).join("") : empty;
+    loadPaws(list);
+  } catch { box.innerHTML = empty; }
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-lostoff]"); if (!b) return;
+  if (!confirm("Kedin bulundu mu? 🎉 Kayıp ilanı kaldırılacak (fotoğraf ve yorumlar kalır).")) return;
+  b.disabled = true;
+  try {
+    const sb = await getSb(), id = Number(b.dataset.lostoff);
+    const done = must(await sb.from("photos").update({ lost: false }).eq("id", id).select("id"));
+    if (!done.length) throw new Error("Bu ilanı değiştirme yetkin yok.");
+    const p = postsById.get(id); if (p) { p.lost = false; openDetail(p.breed_id, true, p); }
+    loadLost(); loadFeed(true);
+    alert("Çok sevindik! 🎉 Kayıp ilanı kaldırıldı.");
+  } catch (err) { alert(err.message || "İlan kaldırılamadı."); b.disabled = false; }
+});
+
 /* ================= SAHİPLENDİRME ================= */
 $("adoptIn").addEventListener("change", e => { $("adoptHint").hidden = !e.target.checked; });
 async function loadAdopt() {
@@ -2704,6 +2781,7 @@ getSb().then(async sb => {
 }).catch(() => {});
 loadFeed(true);
 loadCounts();
+loadLost();
 loadAdopt();
 loadWeekly();
 
